@@ -1,7 +1,8 @@
 # reaper-audio-tools
 
 REAPER scripts for making music on Linux, installable and auto-updating through [ReaPack](https://reapack.com).
-The first package is for the **Novation Launchkey Mini MK4 37**.
+The first packages are for the **Novation Launchkey Mini MK4 37** and for cleaning up phone-recorded vocals
+with [vocal-prep](https://github.com/Babinci/vocal-prep).
 
 ## Install
 
@@ -9,6 +10,7 @@ The first package is for the **Novation Launchkey Mini MK4 37**.
    ```
    https://github.com/Babinci/reaper-audio-tools/raw/main/index.xml
    ```
+   Install **Vocal Prep: clean selected takes** the same way.
 2. Go to **Extensions → ReaPack → Browse packages**, then install **Launchkey Mini MK4 37: controller scripts**.
 
 ## Launchkey Mini MK4 37
@@ -70,10 +72,25 @@ Insert menu.
 - Known issue: while you turn a knob, the keyboard's own "MIDI Channel 1" pop-up can flicker over the parameter
   value.
 
+## Vocal Prep: clean selected takes
+
+One action that runs [vocal-prep](https://github.com/Babinci/vocal-prep) (a separate, free program you install
+first) on the selected items and adds the cleaned audio as a **new take** of each item, selected. The original take
+and file are never changed: press T to switch between them.
+
+- Select the vocal items, run **Vocal Prep: clean selected takes**. REAPER stays usable while it works; the new takes
+  appear when it's done (about real time on a mid-range GPU, slower on CPU).
+- If the project has a track named **Beat** (rec_booth exports have one), its first item is passed as the beat that
+  was playing while you recorded, so beat bleed from a speaker can be removed.
+- First run asks for the command that starts vocal-prep (`vocal-prep` if it's on your PATH, or
+  `uv run --project /path/to/vocal-prep vocal-prep`). To change it later, delete the `VocalPrep` key from
+  `reaper-extstate.ini`.
+- Linux and macOS (it runs vocal-prep through `/bin/sh`). Windows: not yet.
+
 ## Development
 
 ```bash
-lua5.4 tests/run.lua           # 12 offline tests with a mock REAPER API (no REAPER, no keyboard)
+lua5.4 tests/run.lua           # 19 offline tests with a mock REAPER API (no REAPER, no keyboard)
 python3 tools/check_headers.py # ReaPack metadata sanity check
 ```
 CI runs both, plus `luac -p` and `reapack-index --check`. On every push to `main` it regenerates `index.xml`.

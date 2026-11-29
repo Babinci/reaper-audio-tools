@@ -164,5 +164,94 @@ test('display is sent on change, re-sent after 8 s idle, and knob turns show nam
   assert(sent[3]:find('PAD 1 GAIN', 1, true) and sent[3]:find('-3.0 DB', 1, true), 'name and value shown')
 end)
 
+
+-- ---------------------------------------------------------------------------------------------- vocal_prep_job
+package.path = './Vocal Prep/lib/?.lua;' .. package.path
+local vp = require('vocal_prep_job')
+
+local function project_api()
+  -- two tracks: "Beat" (one item) and "Vocal 1" (two items, one MIDI); takes carry a source file name
+  local api = {calls = {}}
+  local beat_track, vocal_track = {name = 'Beat'}, {name = 'Vocal 1'}
+  local function take(file, soffs, midi) return {file = file, D_STARTOFFS = soffs, midi = midi, D_PLAYRATE = 1,
+    D_PITCH = 0, I_CHANMODE = 0, D_VOL = 1, P_NAME = 'Take 1'} end
+  beat_track.items = {{track = beat_track, D_POSITION = 0, takes = {take('/p/Media/beat.wav', 0)}}}
+  vocal_track.items = {{track = vocal_track, D_POSITION = 2.0, takes = {take("/p/Media/it's take.wav", 0.15)}},
+                       {track = vocal_track, D_POSITION = 9.0, takes = {take('/p/Media/x.mid', 0, true)}}}
+  for _, tr in ipairs({beat_track, vocal_track}) do
+    for _, it in ipairs(tr.items) do it.active = it.takes[1] end
+  end
+  local tracks = {beat_track, vocal_track}
+  api.selected = {vocal_track.items[1], vocal_track.items[2], beat_track.items[1]}
+  api.CountTracks = function() return #tracks end
+  api.GetTrack = function(_, i) return tracks[i + 1] end
+  api.GetTrackName = function(t) return true, t.name end
+  api.CountTrackMediaItems = function(t) return #t.items end
+  api.GetTrackMediaItem = function(t, i) return t.items[i + 1] end
+  api.GetActiveTake = function(it) return it.active end
+  api.GetMediaItemTake_Source = function(tk) return tk end
+  api.GetMediaSourceFileName = function(src) return src.file end
+  api.GetMediaItemInfo_Value = function(it, k) return it[k] end
+  api.GetMediaItemTakeInfo_Value = function(tk, k) return tk[k] end
+  api.SetMediaItemTakeInfo_Value = function(tk, k, v) tk[k] = v end
+  api.CountSelectedMediaItems = function() return #api.selected end
+  api.GetSelectedMediaItem = function(_, i) return api.selected[i + 1] end
+  api.TakeIsMIDI = function(tk) return tk.midi == true end
+  api.GetMediaItem_Track = function(it) return it.track end
+  api.AddTakeToMediaItem = function(it) local t = {} ; it.takes[#it.takes + 1] = t; return t end
+  api.PCM_Source_CreateFromFile = function(f) return {file = f} end
+  api.SetMediaItemTake_Source = function(tk, src) tk.file = src.file end
+  api.GetSetMediaItemTakeInfo_String = function(tk, k, v, set) if set then tk[k] = v end; return true, tk[k] end
+  api.SetActiveTake = function(tk) api.activated = tk end
+  return api, vocal_track
+end
+
+test('quote survives apostrophes and spaces', function()
+  eq(vp.quote("it's a take.wav"), "'it'\\''s a take.wav'")
+end)
+test('output path keeps folder and extension', function()
+  eq(vp.output_path('/p/Media/Vocal 1 take 3.wav'), '/p/Media/Vocal 1 take 3 [prep].wav')
+end)
+test('placement prior matches rec_booth convention', function()
+  eq(vp.prior_seconds(2.0, 0.15, 0.0, 0.0), -1.85)
+  eq(vp.prior_seconds(0.0, 0.15, 0.0, 0.0), 0.15)
+end)
+test('beat found, MIDI and beat items skipped, one job', function()
+  local api = project_api()
+  local beat = vp.find_beat(api)
+  eq(beat.file, '/p/Media/beat.wav')
+  local jobs = vp.collect(api, beat)
+  eq(#jobs, 1, 'jobs'); eq(jobs[1].src, "/p/Media/it's take.wav"); eq(jobs[1].out, "/p/Media/it's take [prep].wav")
+  assert(math.abs(jobs[1].prior - (-1.85)) < 1e-9, 'prior')
+end)
+test('command quotes every path and passes the beat hint', function()
+  local c = vp.command('vocal-prep', "/p/it's.wav", '/p/o.wav', '/p/beat.wav', -1.85, '/t/1.log', '/t/1.done')
+  assert(c:sub(1, 12) == "/bin/sh -c '", c)
+  assert(c:find('--latency-ms -1850.000', 1, true), c)
+  assert(c:find('clean', 1, true) and c:find('--out', 1, true) and c:find('--beat', 1, true), c)
+  local plain = vp.command('vocal-prep', '/p/a.wav', '/p/o.wav', nil, 0, '/t/l', '/t/d')
+  assert(not plain:find('--beat', 1, true), 'no beat argument without a beat')
+end)
+test('new take copies alignment, keeps the original, becomes active', function()
+  local api, vocal_track = project_api()
+  local item = vocal_track.items[1]
+  local j = {item = item, take = item.takes[1], out = '/p/Media/v [prep].wav'}
+  local new = vp.add_take(api, j)
+  eq(#item.takes, 2, 'takes'); eq(item.takes[1].file, "/p/Media/it's take.wav", 'original untouched')
+  eq(new.file, '/p/Media/v [prep].wav'); eq(new.D_STARTOFFS, 0.15, 'same offset'); eq(new.P_NAME, 'Take 1 [prep]')
+  eq(api.activated, new, 'active')
+end)
+test('poll waits for every job, then reports failures', function()
+  local files = {}
+  local jobs = {{done = 'a'}, {done = 'b'}}
+  local read = function(p) return files[p] end
+  eq(vp.poll(jobs, read), 'running')
+  files.a = '0\n'
+  eq(vp.poll(jobs, read), 'running')
+  files.b = '2\n'
+  local res = vp.poll(jobs, read)
+  eq(res.ok, 1); eq(#res.failed, 1); eq(res.failed[1].done, 'b')
+end)
+
 print(string.format('%d passed, %d failed', passed, failed))
 os.exit(failed == 0 and 0 or 1)
