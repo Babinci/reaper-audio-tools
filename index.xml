@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<index version="1" name="reaper-audio-tools" commit="0787cbf395326b58319f8d36606eacec592c812f">
+  <category name="Launchkey MK4">
+    <reapack name="Launchkey MK4 - Show Custom 1 macro names.lua" type="script" desc="Launchkey Mini MK4 37: controller scripts (display, pads, transport)">
+      <metadata>
+        <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
+{\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
+\widowctrl\hyphauto
+
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 Launchkey Mini MK4 37 for REAPER (Linux)\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\b Show Custom 1 macro names}: the Launchkey display shows which FX parameters the eight knobs (factory Encoder Custom 1, CC 21-28) are MIDI-learned to on the selected track. Turning a knob shows the parameter name and value. Read-only: it never changes the project, MIDI learns or device presets.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\b Pad actions}: factory Pad Custom 3, bottom-row pad 5 inserts a SliceLab track from the bundled template.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\b Pad actions channel 10}: the same pad layout when the pads send on channel 10: stop / go to start, previous/next marker, previous/next track, metronome, undo.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\b Start listeners}: starts the three listeners once (add it to {\f1 __startup.lua} to run at launch).\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Display output uses {\f1 aplaymidi} (ALSA), so the display part is Linux-only. Set {\f1 LAUNCHKEY_DISPLAY_PORT} if your port name differs from {\f1 Launchkey Mini MK4 37:1} (see {\f1 aplaymidi -l}).\par}
+}
+]]></description>
+        <link rel="website" href="https://github.com/Babinci/reaper-audio-tools">Repository</link>
+      </metadata>
+      <version name="1.0.0" author="Babinci" time="2026-11-28T23:39:39Z">
+        <source main="main">https://github.com/Babinci/reaper-audio-tools/raw/53ba02fac816c68251ba073fe29346dc269e5da3/Launchkey%20MK4/Launchkey%20MK4%20-%20Show%20Custom%201%20macro%20names.lua</source>
+        <source main="main" file="Launchkey MK4 - Pad actions.lua">https://github.com/Babinci/reaper-audio-tools/raw/53ba02fac816c68251ba073fe29346dc269e5da3/Launchkey%20MK4/Launchkey%20MK4%20-%20Pad%20actions.lua</source>
+        <source main="main" file="Launchkey MK4 - Pad actions channel 10.lua">https://github.com/Babinci/reaper-audio-tools/raw/53ba02fac816c68251ba073fe29346dc269e5da3/Launchkey%20MK4/Launchkey%20MK4%20-%20Pad%20actions%20channel%2010.lua</source>
+        <source main="main" file="Launchkey MK4 - Start listeners.lua">https://github.com/Babinci/reaper-audio-tools/raw/53ba02fac816c68251ba073fe29346dc269e5da3/Launchkey%20MK4/Launchkey%20MK4%20-%20Start%20listeners.lua</source>
+        <source file="lib/display_codec.lua">https://github.com/Babinci/reaper-audio-tools/raw/53ba02fac816c68251ba073fe29346dc269e5da3/Launchkey%20MK4/lib/display_codec.lua</source>
+        <source file="lib/display_controller.lua">https://github.com/Babinci/reaper-audio-tools/raw/53ba02fac816c68251ba073fe29346dc269e5da3/Launchkey%20MK4/lib/display_controller.lua</source>
+        <source file="lib/macro_scan.lua">https://github.com/Babinci/reaper-audio-tools/raw/53ba02fac816c68251ba073fe29346dc269e5da3/Launchkey%20MK4/lib/macro_scan.lua</source>
+        <source file="lib/pad_actions.lua">https://github.com/Babinci/reaper-audio-tools/raw/53ba02fac816c68251ba073fe29346dc269e5da3/Launchkey%20MK4/lib/pad_actions.lua</source>
+        <source file="lib/pad_channel10.lua">https://github.com/Babinci/reaper-audio-tools/raw/53ba02fac816c68251ba073fe29346dc269e5da3/Launchkey%20MK4/lib/pad_channel10.lua</source>
+        <source file="templates/Launchkey - ReaSynth.RTrackTemplate">https://github.com/Babinci/reaper-audio-tools/raw/53ba02fac816c68251ba073fe29346dc269e5da3/Launchkey%20MK4/templates/Launchkey%20-%20ReaSynth.RTrackTemplate</source>
+        <source file="templates/Launchkey - SliceLab.RTrackTemplate">https://github.com/Babinci/reaper-audio-tools/raw/53ba02fac816c68251ba073fe29346dc269e5da3/Launchkey%20MK4/templates/Launchkey%20-%20SliceLab.RTrackTemplate</source>
+        <source file="templates/Launchkey - SliceLab Pad 1.RTrackTemplate">https://github.com/Babinci/reaper-audio-tools/raw/53ba02fac816c68251ba073fe29346dc269e5da3/Launchkey%20MK4/templates/Launchkey%20-%20SliceLab%20Pad%201.RTrackTemplate</source>
+        <source file="Launchkey MK4 - Action pads.ReaperKeyMap">https://github.com/Babinci/reaper-audio-tools/raw/53ba02fac816c68251ba073fe29346dc269e5da3/Launchkey%20MK4/Launchkey%20MK4%20-%20Action%20pads.ReaperKeyMap</source>
+      </version>
+    </reapack>
+  </category>
+  <category name="Vocal Prep">
+    <reapack name="Vocal Prep - Clean selected takes.lua" type="script" desc="Vocal Prep: clean selected takes (beat bleed, room, noise) as a new take">
+      <metadata>
+        <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
+{\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
+\widowctrl\hyphauto
+
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 Vocal Prep: clean selected takes\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Runs {\field{\*\fldinst{HYPERLINK "https://github.com/Babinci/vocal-prep"}}{\fldrslt{\ul
+vocal-prep
+}}}
+ on the active take of every selected item and adds the cleaned audio as a {\b new take of the same item}, selected. The original take and its file are never changed: press T (or right-click > Take) to switch back.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 If the project has a track named {\b Beat} (as rec_booth exports do), its first item is passed as the beat that was playing while you recorded, so vocal-prep can remove the beat that leaked into the microphone. Processing runs in the background; REAPER stays usable, and the takes appear when vocal-prep finishes.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Needs vocal-prep installed on this computer (see its README). The first run asks for the command to start it (e.g. {\f1 vocal-prep}, or {\f1 uv run --project /path/to/vocal-prep vocal-prep}) and remembers it. Linux and macOS.\par}
+}
+]]></description>
+      </metadata>
+      <version name="0.1.0" author="Babinci" time="2026-11-29T11:36:15Z">
+        <source main="main">https://github.com/Babinci/reaper-audio-tools/raw/0787cbf395326b58319f8d36606eacec592c812f/Vocal%20Prep/Vocal%20Prep%20-%20Clean%20selected%20takes.lua</source>
+        <source file="lib/vocal_prep_job.lua">https://github.com/Babinci/reaper-audio-tools/raw/0787cbf395326b58319f8d36606eacec592c812f/Vocal%20Prep/lib/vocal_prep_job.lua</source>
+      </version>
+    </reapack>
+  </category>
+</index>
